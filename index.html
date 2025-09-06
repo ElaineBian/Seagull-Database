@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CityU Academic Hub - 学术信息管理平台</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-graduation-cap"></i>
+                <span>CityU Academic Hub</span>
+            </div>
+            <div class="nav-menu">
+                <a href="#home" class="nav-link active">首页</a>
+                <a href="#browse" class="nav-link">浏览资源</a>
+                <a href="#upload" class="nav-link">上传文件</a>
+                <a href="#about" class="nav-link">关于我们</a>
+            </div>
+            <div class="nav-actions">
+                <button class="btn-secondary">登录</button>
+                <button class="btn-primary">注册</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主页横幅 -->
+    <section class="hero" id="home">
+        <div class="hero-container">
+            <div class="hero-content">
+                <h1 class="hero-title">CityU学术资源中心</h1>
+                <p class="hero-subtitle">智能分类管理香港城市大学学术信息，助力您的学术研究之路</p>
+                
+                <!-- 搜索栏 -->
+                <div class="search-container">
+                    <div class="search-box">
+                        <i class="fas fa-search search-icon"></i>
+                        <input type="text" placeholder="搜索课程、专业、论文..." class="search-input">
+                        <button class="camera-btn" id="cameraSearch">
+                            <i class="fas fa-camera"></i>
+                        </button>
+                        <button class="search-btn">搜索</button>
+                    </div>
+                </div>
+
+                <!-- 快速筛选 -->
+                <div class="quick-filters">
+                    <div class="filter-group">
+                        <label>学位类型</label>
+                        <select class="filter-select" id="degreeFilter">
+                            <option value="">全部学位</option>
+                            <option value="bachelor">学士</option>
+                            <option value="master">硕士</option>
+                            <option value="phd">博士</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>专业领域</label>
+                        <select class="filter-select" id="majorFilter">
+                            <option value="">全部专业</option>
+                            <option value="engineering">工程学</option>
+                            <option value="business">商学</option>
+                            <option value="science">理学</option>
+                            <option value="arts">文学</option>
+                            <option value="law">法学</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>年份</label>
+                        <select class="filter-select" id="yearFilter">
+                            <option value="">全部年份</option>
+                            <option value="2024">2024</option>
+                            <option value="2023">2023</option>
+                            <option value="2022">2022</option>
+                            <option value="2021">2021</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 功能特色 -->
+    <section class="features">
+        <div class="container">
+            <h2 class="section-title">平台特色</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-filter"></i>
+                    </div>
+                    <h3>智能筛选</h3>
+                    <p>多维度分类筛选，快速定位所需学术资源</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-camera"></i>
+                    </div>
+                    <h3>拍照搜索</h3>
+                    <p>支持图片识别搜索，轻松查找相关学术内容</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                    </div>
+                    <h3>文件上传</h3>
+                    <p>支持PDF、Word等多种格式文件上传分享</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-database"></i>
+                    </div>
+                    <h3>资源丰富</h3>
+                    <p>涵盖CityU各学院、各专业的学术资源</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 资源浏览 -->
+    <section class="browse-section" id="browse">
+        <div class="container">
+            <h2 class="section-title">浏览学术资源</h2>
+            
+            <!-- 高级筛选器 -->
+            <div class="advanced-filters">
+                <div class="filter-row">
+                    <div class="filter-item">
+                        <label>学院</label>
+                        <select id="collegeFilter">
+                            <option value="">选择学院</option>
+                            <option value="engineering">工程学院</option>
+                            <option value="business">商学院</option>
+                            <option value="science">理学院</option>
+                            <option value="liberal-arts">人文社会科学院</option>
+                            <option value="creative-media">创意媒体学院</option>
+                            <option value="law">法学院</option>
+                        </select>
+                    </div>
+                    <div class="filter-item">
+                        <label>课程类型</label>
+                        <select id="courseTypeFilter">
+                            <option value="">选择类型</option>
+                            <option value="core">核心课程</option>
+                            <option value="elective">选修课程</option>
+                            <option value="research">研究项目</option>
+                            <option value="thesis">论文</option>
+                        </select>
+                    </div>
+                    <div class="filter-item">
+                        <label>难度等级</label>
+                        <select id="levelFilter">
+                            <option value="">选择难度</option>
+                            <option value="1000">1000级</option>
+                            <option value="2000">2000级</option>
+                            <option value="3000">3000级</option>
+                            <option value="4000">4000级</option>
+                            <option value="5000">5000级</option>
+                            <option value="6000">6000级</option>
+                        </select>
+                    </div>
+                    <button class="apply-filters-btn">应用筛选</button>
+                </div>
+            </div>
+
+            <!-- 资源卡片网格 -->
+            <div class="resources-grid" id="resourcesGrid">
+                <!-- 资源卡片将通过JavaScript动态生成 -->
+            </div>
+        </div>
+    </section>
+
+    <!-- 文件上传区域 -->
+    <section class="upload-section" id="upload">
+        <div class="container">
+            <h2 class="section-title">上传学术资源</h2>
+            <div class="upload-container">
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-content">
+                        <i class="fas fa-cloud-upload-alt upload-icon"></i>
+                        <h3>拖拽文件到此处或点击上传</h3>
+                        <p>支持 PDF, DOC, DOCX, PPT, PPTX 等格式</p>
+                        <input type="file" id="fileInput" multiple accept=".pdf,.doc,.docx,.ppt,.pptx,.txt">
+                        <button class="upload-btn">选择文件</button>
+                    </div>
+                </div>
+                
+                <div class="upload-form">
+                    <h3>文件信息</h3>
+                    <form id="uploadForm">
+                        <div class="form-group">
+                            <label>文件标题</label>
+                            <input type="text" id="fileTitle" required>
+                        </div>
+                        <div class="form-group">
+                            <label>所属学院</label>
+                            <select id="fileCollege" required>
+                                <option value="">选择学院</option>
+                                <option value="engineering">工程学院</option>
+                                <option value="business">商学院</option>
+                                <option value="science">理学院</option>
+                                <option value="liberal-arts">人文社会科学院</option>
+                                <option value="creative-media">创意媒体学院</option>
+                                <option value="law">法学院</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>专业</label>
+                            <input type="text" id="fileMajor" required>
+                        </div>
+                        <div class="form-group">
+                            <label>课程代码</label>
+                            <input type="text" id="fileCourseCode" placeholder="例如: CS1234">
+                        </div>
+                        <div class="form-group">
+                            <label>学年</label>
+                            <select id="fileYear" required>
+                                <option value="">选择学年</option>
+                                <option value="2024">2024</option>
+                                <option value="2023">2023</option>
+                                <option value="2022">2022</option>
+                                <option value="2021">2021</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>文件描述</label>
+                            <textarea id="fileDescription" rows="4"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>标签</label>
+                            <input type="text" id="fileTags" placeholder="用逗号分隔多个标签">
+                        </div>
+                        <button type="submit" class="submit-btn">上传文件</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>CityU Academic Hub</h3>
+                    <p>致力于为香港城市大学学生提供最优质的学术资源管理服务</p>
+                </div>
+                <div class="footer-section">
+                    <h4>快速链接</h4>
+                    <ul>
+                        <li><a href="#home">首页</a></li>
+                        <li><a href="#browse">浏览资源</a></li>
+                        <li><a href="#upload">上传文件</a></li>
+                        <li><a href="#about">关于我们</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>联系我们</h4>
+                    <ul>
+                        <li><i class="fas fa-envelope"></i> support@cityuhub.com</li>
+                        <li><i class="fas fa-phone"></i> +852 1234 5678</li>
+                        <li><i class="fas fa-map-marker-alt"></i> 香港九龙塘</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 CityU Academic Hub. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 拍照搜索模态框 -->
+    <div class="modal" id="cameraModal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h3>拍照搜索</h3>
+            <div class="camera-container">
+                <video id="cameraVideo" autoplay></video>
+                <canvas id="cameraCanvas" style="display: none;"></canvas>
+                <div class="camera-controls">
+                    <button id="captureBtn" class="btn-primary">拍照</button>
+                    <button id="uploadImageBtn" class="btn-secondary">上传图片</button>
+                    <input type="file" id="imageInput" accept="image/*" style="display: none;">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
