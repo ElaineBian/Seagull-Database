@@ -1,0 +1,1115 @@
+# CityU Academic Hub - Cloud Native Buildpack Configuration
+# 云原生构建包配置文件
+
+# API版本
+apiVersion: "0.2"
+
+# 规范版本
+spec:
+  version: "0.2"
+  schema: "https://buildpacks.io/schema/cnb.yml"
+
+# 项目基本信息
+project:
+  id: "cityu-academic-hub"
+  name: "cityu-academic-hub"
+  version: "1.0.0"
+  description: "CityU学术信息管理平台 - 智能分类管理香港城市大学学术资源"
+  author: "CityU Academic Hub Team"
+  license: "MIT"
+  homepage: "https://cityu-academic-hub.com"
+  repository: "https://github.com/cityu-academic-hub/frontend"
+  keywords:
+    - "academic"
+    - "education"
+    - "cityu"
+    - "resource-management"
+    - "web-application"
+  maintainers:
+    - name: "CityU Academic Hub Team"
+      email: "support@cityuhub.com"
+  contributors:
+    - name: "Development Team"
+      email: "dev-team@cityuhub.com"
+      role: "developer"
+    - name: "Operations Team"  
+      email: "ops-team@cityuhub.com"
+      role: "operator"
+
+# 构建器配置
+builder: "paketobuildpacks/builder:base"
+
+# 运行时镜像
+run-image: "paketobuildpacks/run:base-cnb"
+
+# 平台配置
+platform:
+  os: "linux"
+  arch: "amd64"
+  variant: ""
+
+# 镜像配置
+image:
+  name: "cityu-academic-hub"
+  tag: "latest"
+  registry: "docker.io"
+  repository: "cityuhub/academic-hub"
+  pull_policy: "IfNotPresent"
+  
+# 构建时参数
+build_args:
+  - name: "BUILD_DATE"
+    value: "2024-09-06T08:00:00Z"
+  - name: "VCS_REF"
+    value: "abc123def456"
+  - name: "VERSION"
+    value: "1.0.0"
+
+# 构建配置
+build:
+  # 构建包类型
+  buildpacks:
+    - uri: "gcr.io/paketo-buildpacks/web-servers"
+      version: "latest"
+    - uri: "gcr.io/paketo-buildpacks/nginx"
+      version: "latest"
+  
+  # 构建时配置
+  builder_config:
+    stack: "io.buildpacks.stacks.bionic"
+    run_image: "paketobuildpacks/run:base-cnb"
+    lifecycle_version: "0.17.0"
+    
+  # 构建命令
+  build_command: |
+    echo "开始构建 CityU Academic Hub..."
+    echo "检查文件完整性..."
+    ls -la
+    echo "构建完成!"
+  
+  # 构建时环境变量
+  env:
+    - name: "NODE_ENV"
+      value: "production"
+    - name: "PORT"
+      value: "8080"
+    - name: "APP_NAME"
+      value: "CityU Academic Hub"
+    - name: "APP_VERSION"
+      value: "1.0.0"
+    - name: "BP_LOG_LEVEL"
+      value: "INFO"
+    - name: "BP_WEB_SERVER"
+      value: "nginx"
+    - name: "BP_WEB_SERVER_ROOT"
+      value: "."
+    - name: "BP_WEB_SERVER_ENABLE_PUSH_STATE"
+      value: "true"
+  
+  # 构建时标签
+  labels:
+    - key: "io.buildpacks.build.metadata"
+      value: '{"bom":[{"name":"cityu-academic-hub","version":"1.0.0"}]}'
+    - key: "io.buildpacks.project.metadata"
+      value: '{"source":{"type":"git","version":{"commit":"abc123def456"}}}'
+
+# 运行时配置
+runtime:
+  # 运行时环境变量
+  env:
+    - name: "NODE_ENV"
+      value: "production"
+    - name: "PORT"
+      value: "8080"
+    - name: "TZ"
+      value: "Asia/Hong_Kong"
+    - name: "LANG"
+      value: "en_US.UTF-8"
+    - name: "LC_ALL"
+      value: "en_US.UTF-8"
+  
+  # 运行时标签
+  labels:
+    - key: "maintainer"
+      value: "support@cityuhub.com"
+    - key: "version"
+      value: "1.0.0"
+    - key: "description"
+      value: "CityU Academic Hub Frontend"
+
+# 服务发现配置
+service_discovery:
+  # 服务注册
+  registration:
+    enabled: true
+    service_name: "cityu-academic-hub"
+    service_id: "cityu-academic-hub-${HOSTNAME}"
+    tags:
+      - "web"
+      - "frontend"
+      - "academic"
+      - "cityu"
+    meta:
+      version: "1.0.0"
+      environment: "production"
+      
+  # 健康检查
+  health_check:
+    http: "http://localhost:8080/health"
+    interval: "30s"
+    timeout: "5s"
+    deregister_critical_service_after: "90s"
+
+# 中间件配置
+middleware:
+  # 请求中间件
+  request:
+    - name: "cors"
+      enabled: true
+      config:
+        allowed_origins: ["*"]
+        allowed_methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"]
+        allowed_headers: ["*"]
+        
+    - name: "rate_limit"
+      enabled: true
+      config:
+        requests_per_minute: 1000
+        burst: 100
+        
+    - name: "request_id"
+      enabled: true
+      config:
+        header_name: "X-Request-ID"
+        
+  # 响应中间件
+  response:
+    - name: "security_headers"
+      enabled: true
+      config:
+        x_frame_options: "DENY"
+        x_content_type_options: "nosniff"
+        x_xss_protection: "1; mode=block"
+        
+    - name: "compression"
+      enabled: true
+      config:
+        types: ["text/html", "text/css", "application/javascript"]
+        level: 6
+
+# 代理配置
+proxy:
+  # 上游服务
+  upstream:
+    - name: "api-service"
+      url: "http://api.cityu-academic-hub.com"
+      health_check: "/health"
+      
+  # 负载均衡
+  load_balancer:
+    strategy: "round_robin"
+    health_check_interval: "30s"
+    
+  # 重试配置
+  retry:
+    attempts: 3
+    timeout: "5s"
+    backoff: "exponential"
+
+# 启动命令配置
+commands:
+  # 主启动命令
+  start: |
+    echo "启动 CityU Academic Hub 学术信息管理平台..."
+    echo "服务器端口: $PORT"
+    echo "环境: $NODE_ENV"
+    
+    # 检查必要文件
+    if [ ! -f "index.html" ]; then
+      echo "错误: index.html 文件不存在"
+      exit 1
+    fi
+    
+    if [ ! -f "styles.css" ]; then
+      echo "错误: styles.css 文件不存在"
+      exit 1
+    fi
+    
+    if [ ! -f "script.js" ]; then
+      echo "错误: script.js 文件不存在"
+      exit 1
+    fi
+    
+    echo "所有文件检查完成，启动Web服务器..."
+    
+    # 启动静态文件服务器
+    if command -v python3 &> /dev/null; then
+      echo "使用 Python3 启动服务器..."
+      python3 -m http.server $PORT --bind 0.0.0.0
+    elif command -v python &> /dev/null; then
+      echo "使用 Python 启动服务器..."
+      python -m http.server $PORT --bind 0.0.0.0
+    elif command -v node &> /dev/null; then
+      echo "使用 Node.js 启动服务器..."
+      npx http-server -p $PORT -a 0.0.0.0
+    elif command -v nginx &> /dev/null; then
+      echo "使用 Nginx 启动服务器..."
+      nginx -g "daemon off;"
+    else
+      echo "错误: 未找到可用的Web服务器"
+      exit 1
+    fi
+  
+  # 开发环境启动命令
+  dev: |
+    echo "启动开发环境..."
+    export NODE_ENV=development
+    export PORT=3000
+    echo "开发服务器将在端口 $PORT 启动"
+    
+    if command -v python3 &> /dev/null; then
+      python3 -m http.server $PORT --bind 127.0.0.1
+    else
+      python -m http.server $PORT --bind 127.0.0.1
+    fi
+  
+  # 测试命令
+  test: |
+    echo "运行测试..."
+    echo "检查HTML语法..."
+    
+    # 检查HTML文件
+    if command -v tidy &> /dev/null; then
+      tidy -q -e index.html
+    else
+      echo "HTML语法检查工具未安装，跳过检查"
+    fi
+    
+    # 检查文件存在性
+    echo "检查必要文件..."
+    files=("index.html" "styles.css" "script.js" "README.md" ".cnb.yml")
+    for file in "${files[@]}"; do
+      if [ -f "$file" ]; then
+        echo "✓ $file 存在"
+      else
+        echo "✗ $file 不存在"
+        exit 1
+      fi
+    done
+    
+    echo "所有测试通过!"
+  
+  # 构建命令
+  build: |
+    echo "构建项目..."
+    echo "项目名称: CityU Academic Hub"
+    echo "版本: 1.0.0"
+    echo "构建时间: $(date)"
+    
+    # 创建构建信息文件
+    cat > build-info.json << EOF
+    {
+      "name": "cityu-academic-hub",
+      "version": "1.0.0",
+      "buildTime": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+      "environment": "$NODE_ENV",
+      "files": [
+        "index.html",
+        "styles.css", 
+        "script.js",
+        "README.md",
+        ".cnb.yml"
+      ]
+    }
+    EOF
+    
+    echo "构建完成!"
+  
+  # 健康检查命令
+  health: |
+    echo "执行健康检查..."
+    
+    # 检查端口是否可用
+    if command -v curl &> /dev/null; then
+      if curl -f -s http://localhost:$PORT/ > /dev/null; then
+        echo "✓ 服务健康"
+        exit 0
+      else
+        echo "✗ 服务不可用"
+        exit 1
+      fi
+    elif command -v wget &> /dev/null; then
+      if wget -q --spider http://localhost:$PORT/; then
+        echo "✓ 服务健康"
+        exit 0
+      else
+        echo "✗ 服务不可用"
+        exit 1
+      fi
+    else
+      echo "健康检查工具不可用，跳过检查"
+      exit 0
+    fi
+  
+  # 清理命令
+  clean: |
+    echo "清理临时文件..."
+    rm -f *.log
+    rm -f *.tmp
+    rm -f build-info.json
+    echo "清理完成!"
+  
+  # 部署前检查命令
+  pre-deploy: |
+    echo "部署前检查..."
+    
+    # 检查环境变量
+    if [ -z "$NODE_ENV" ]; then
+      echo "警告: NODE_ENV 未设置，使用默认值 production"
+      export NODE_ENV=production
+    fi
+    
+    if [ -z "$PORT" ]; then
+      echo "警告: PORT 未设置，使用默认值 8080"
+      export PORT=8080
+    fi
+    
+    # 检查文件权限
+    chmod 644 *.html *.css *.js *.md *.yml 2>/dev/null || true
+    
+    echo "部署前检查完成!"
+  
+  # 部署后验证命令
+  post-deploy: |
+    echo "部署后验证..."
+    sleep 5
+    
+    # 验证服务是否启动
+    max_attempts=30
+    attempt=1
+    
+    while [ $attempt -le $max_attempts ]; do
+      if curl -f -s http://localhost:$PORT/ > /dev/null 2>&1; then
+        echo "✓ 服务验证成功"
+        break
+      else
+        echo "等待服务启动... ($attempt/$max_attempts)"
+        sleep 2
+        attempt=$((attempt + 1))
+      fi
+    done
+    
+    if [ $attempt -gt $max_attempts ]; then
+      echo "✗ 服务验证失败"
+      exit 1
+    fi
+    
+    echo "部署验证完成!"
+
+# 进程类型配置
+processes:
+  - type: "web"
+    command: "start"
+    default: true
+    platforms:
+      - "linux/amd64"
+      - "linux/arm64"
+  - type: "worker"
+    command: "health"
+    default: false
+
+# 服务绑定配置
+bindings:
+  - name: "database"
+    type: "mysql"
+    provider: "bitnami"
+    optional: true
+  - name: "redis"
+    type: "redis"
+    provider: "bitnami"
+    optional: true
+
+# 卷挂载配置
+volumes:
+  - name: "uploads"
+    mount_path: "/app/uploads"
+    size: "10Gi"
+    access_mode: "ReadWriteOnce"
+    storage_class: "standard"
+  - name: "logs"
+    mount_path: "/app/logs"
+    size: "5Gi"
+    access_mode: "ReadWriteMany"
+    storage_class: "standard"
+
+# 网络配置
+network:
+  # 端口配置
+  ports:
+    - name: "http"
+      port: 8080
+      protocol: "TCP"
+      target_port: 8080
+    - name: "https"
+      port: 8443
+      protocol: "TCP"
+      target_port: 8443
+  
+  # 入口配置
+  ingress:
+    enabled: true
+    class: "nginx"
+    annotations:
+      nginx.ingress.kubernetes.io/rewrite-target: "/"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    hosts:
+      - host: "cityu-academic-hub.com"
+        paths:
+          - path: "/"
+            path_type: "Prefix"
+      - host: "www.cityu-academic-hub.com"
+        paths:
+          - path: "/"
+            path_type: "Prefix"
+    tls:
+      - secret_name: "cityu-academic-hub-tls"
+        hosts:
+          - "cityu-academic-hub.com"
+          - "www.cityu-academic-hub.com"
+
+# Web服务器配置
+web:
+  # 静态文件服务
+  static:
+    root: "."
+    index: "index.html"
+    
+  # 路由配置
+  routes:
+    - path: "/"
+      file: "index.html"
+    - path: "/styles.css"
+      file: "styles.css"
+      headers:
+        Cache-Control: "public, max-age=31536000"
+    - path: "/script.js"
+      file: "script.js"
+      headers:
+        Cache-Control: "public, max-age=31536000"
+    - path: "/README.md"
+      file: "README.md"
+
+# 服务配置
+services:
+  # HTTP服务
+  http:
+    port: 8080
+    host: "0.0.0.0"
+    
+  # 健康检查
+  health:
+    path: "/"
+    interval: "30s"
+    timeout: "5s"
+    retries: 3
+
+# 资源限制
+resources:
+  # CPU限制
+  cpu:
+    request: "100m"
+    limit: "500m"
+    
+  # 内存限制
+  memory:
+    request: "128Mi"
+    limit: "512Mi"
+    
+  # 存储限制
+  storage:
+    request: "1Gi"
+    limit: "5Gi"
+
+# 安全配置
+security:
+  # HTTPS重定向
+  https_redirect: true
+  
+  # 安全头部
+  headers:
+    X-Frame-Options: "DENY"
+    X-Content-Type-Options: "nosniff"
+    X-XSS-Protection: "1; mode=block"
+    Strict-Transport-Security: "max-age=31536000; includeSubDomains"
+    Content-Security-Policy: "default-src 'self'; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'"
+
+# 缓存配置
+cache:
+  # 静态资源缓存
+  static:
+    - pattern: "*.css"
+      max_age: "1y"
+    - pattern: "*.js"
+      max_age: "1y"
+    - pattern: "*.html"
+      max_age: "1h"
+    - pattern: "*.md"
+      max_age: "1d"
+
+# 压缩配置
+compression:
+  enabled: true
+  types:
+    - "text/html"
+    - "text/css"
+    - "application/javascript"
+    - "text/javascript"
+    - "application/json"
+    - "text/plain"
+    - "text/markdown"
+
+# 日志配置
+logging:
+  level: "info"
+  format: "json"
+  access_log: true
+  error_log: true
+
+# 监控配置
+monitoring:
+  # 指标收集
+  metrics:
+    enabled: true
+    path: "/metrics"
+    
+  # 追踪
+  tracing:
+    enabled: false
+
+# 部署配置
+deployment:
+  # 副本数量
+  replicas: 2
+  
+  # 滚动更新策略
+  strategy:
+    type: "RollingUpdate"
+    rolling_update:
+      max_unavailable: 1
+      max_surge: 1
+  
+  # 就绪探针
+  readiness_probe:
+    http_get:
+      path: "/"
+      port: 8080
+    initial_delay_seconds: 10
+    period_seconds: 10
+    
+  # 存活探针
+  liveness_probe:
+    http_get:
+      path: "/"
+      port: 8080
+    initial_delay_seconds: 30
+    period_seconds: 30
+
+# 配置管理
+config:
+  # 配置映射
+  config_maps:
+    - name: "app-config"
+      data:
+        app.name: "CityU Academic Hub"
+        app.version: "1.0.0"
+        app.environment: "production"
+        server.port: "8080"
+        server.host: "0.0.0.0"
+        logging.level: "info"
+        cache.enabled: "true"
+        compression.enabled: "true"
+    
+    - name: "nginx-config"
+      data:
+        nginx.conf: |
+          server {
+            listen 8080;
+            server_name _;
+            root /app;
+            index index.html;
+            
+            location / {
+              try_files $uri $uri/ /index.html;
+            }
+            
+            location ~* \.(css|js|png|jpg|jpeg|gif|ico|svg)$ {
+              expires 1y;
+              add_header Cache-Control "public, immutable";
+            }
+          }
+
+# 秘钥管理
+secrets:
+  - name: "app-secrets"
+    type: "Opaque"
+    data:
+      database_url: "mysql://user:password@localhost:3306/cityu_hub"
+      redis_url: "redis://localhost:6379"
+      jwt_secret: "your-jwt-secret-key"
+      api_key: "your-api-key"
+  
+  - name: "tls-secrets"
+    type: "kubernetes.io/tls"
+    data:
+      tls.crt: "base64-encoded-certificate"
+      tls.key: "base64-encoded-private-key"
+
+# 自动扩缩容配置
+autoscaling:
+  # 水平扩缩容
+  horizontal:
+    enabled: true
+    min_replicas: 2
+    max_replicas: 10
+    target_cpu_utilization: 70
+    target_memory_utilization: 80
+    scale_up_stabilization: "60s"
+    scale_down_stabilization: "300s"
+  
+  # 垂直扩缩容
+  vertical:
+    enabled: false
+    update_mode: "Auto"
+    resource_policy:
+      container_policies:
+        - container_name: "web"
+          min_allowed:
+            cpu: "100m"
+            memory: "128Mi"
+          max_allowed:
+            cpu: "2000m"
+            memory: "2Gi"
+
+# 服务网格配置
+service_mesh:
+  enabled: false
+  provider: "istio"
+  sidecar_injection: true
+  traffic_policy:
+    load_balancer:
+      simple: "ROUND_ROBIN"
+    connection_pool:
+      tcp:
+        max_connections: 100
+      http:
+        http1_max_pending_requests: 10
+        max_requests_per_connection: 2
+
+# 备份配置
+backup:
+  enabled: true
+  schedule: "0 2 * * *"  # 每天凌晨2点
+  retention_days: 30
+  storage:
+    type: "s3"
+    bucket: "cityu-hub-backups"
+    region: "us-west-2"
+
+# 环境特定配置
+environments:
+  # 开发环境
+  development:
+    build:
+      env:
+        - name: "NODE_ENV"
+          value: "development"
+    logging:
+      level: "debug"
+    security:
+      https_redirect: false
+      
+  # 测试环境
+  staging:
+    deployment:
+      replicas: 1
+    resources:
+      cpu:
+        limit: "250m"
+      memory:
+        limit: "256Mi"
+        
+  # 生产环境
+  production:
+    deployment:
+      replicas: 3
+    resources:
+      cpu:
+        request: "200m"
+        limit: "1000m"
+      memory:
+        request: "256Mi"
+        limit: "1Gi"
+    monitoring:
+      metrics:
+        enabled: true
+      tracing:
+        enabled: true
+
+# 文件包含/排除规则
+files:
+  # 包含的文件
+  include:
+    - "index.html"
+    - "styles.css"
+    - "script.js"
+    - "README.md"
+    - ".cnb.yml"
+    
+  # 排除的文件
+  exclude:
+    - ".git/**"
+    - ".vscode/**"
+    - ".codebuddy/**"
+    - "node_modules/**"
+    - "*.log"
+    - "*.tmp"
+    - ".DS_Store"
+    - "Thumbs.db"
+
+# 自定义标签
+labels:
+  app: "cityu-academic-hub"
+  version: "1.0.0"
+  environment: "production"
+  team: "academic-platform"
+  component: "frontend"
+  tier: "web"
+
+# 依赖管理
+dependencies:
+  # 运行时依赖
+  runtime:
+    - name: "python"
+      version: ">=3.8"
+      optional: true
+    - name: "nodejs"
+      version: ">=14.0.0"
+      optional: true
+    - name: "nginx"
+      version: ">=1.20"
+      optional: true
+  
+  # 构建时依赖
+  build:
+    - name: "curl"
+      version: "latest"
+    - name: "wget"
+      version: "latest"
+    - name: "tidy"
+      version: "latest"
+      optional: true
+
+# 插件配置
+plugins:
+  - name: "health-check"
+    version: "1.0.0"
+    enabled: true
+    config:
+      endpoint: "/health"
+      interval: "30s"
+      timeout: "5s"
+  
+  - name: "metrics-collector"
+    version: "2.1.0"
+    enabled: true
+    config:
+      endpoint: "/metrics"
+      format: "prometheus"
+  
+  - name: "log-aggregator"
+    version: "1.5.0"
+    enabled: true
+    config:
+      format: "json"
+      level: "info"
+
+# 钩子配置
+hooks:
+  pre_build:
+    - "echo 'Starting pre-build hooks...'"
+    - "chmod +x scripts/*.sh"
+  
+  post_build:
+    - "echo 'Running post-build hooks...'"
+    - "ls -la"
+  
+  pre_start:
+    - "echo 'Preparing to start application...'"
+    - "mkdir -p /app/logs"
+    - "mkdir -p /app/uploads"
+  
+  post_start:
+    - "echo 'Application started successfully'"
+    - "curl -f http://localhost:$PORT/health || exit 1"
+
+# 测试配置
+testing:
+  # 单元测试
+  unit:
+    command: "test"
+    coverage_threshold: 80
+    timeout: "300s"
+  
+  # 集成测试
+  integration:
+    command: "health"
+    timeout: "60s"
+    retry_count: 3
+  
+  # 端到端测试
+  e2e:
+    enabled: false
+    command: "echo 'E2E tests not configured'"
+    timeout: "600s"
+
+# 性能配置
+performance:
+  # 预热配置
+  warmup:
+    enabled: true
+    requests: 10
+    concurrency: 2
+    timeout: "30s"
+  
+  # 负载测试
+  load_test:
+    enabled: false
+    duration: "60s"
+    virtual_users: 50
+    ramp_up: "10s"
+
+# 合规性配置
+compliance:
+  # 安全扫描
+  security_scan:
+    enabled: true
+    tools:
+      - "trivy"
+      - "grype"
+    fail_on_high: true
+    fail_on_critical: true
+  
+  # 许可证检查
+  license_check:
+    enabled: true
+    allowed_licenses:
+      - "MIT"
+      - "Apache-2.0"
+      - "BSD-3-Clause"
+
+# 通知配置
+notifications:
+  # 部署通知
+  deployment:
+    enabled: true
+    channels:
+      - type: "slack"
+        webhook: "https://hooks.slack.com/services/..."
+        channel: "#deployments"
+      - type: "email"
+        recipients:
+          - "admin@cityuhub.com"
+          - "dev-team@cityuhub.com"
+  
+  # 告警通知
+  alerts:
+    enabled: true
+    channels:
+      - type: "slack"
+        webhook: "https://hooks.slack.com/services/..."
+        channel: "#alerts"
+
+# 可观测性配置
+observability:
+  # 指标配置
+  metrics:
+    enabled: true
+    provider: "prometheus"
+    endpoint: "/metrics"
+    port: 9090
+    scrape_interval: "15s"
+    labels:
+      service: "cityu-academic-hub"
+      version: "1.0.0"
+      environment: "production"
+    
+  # 日志配置
+  logging:
+    enabled: true
+    level: "info"
+    format: "json"
+    output: "stdout"
+    structured: true
+    fields:
+      service: "cityu-academic-hub"
+      version: "1.0.0"
+      environment: "production"
+    
+  # 追踪配置
+  tracing:
+    enabled: true
+    provider: "jaeger"
+    endpoint: "http://jaeger-collector:14268/api/traces"
+    sampling_rate: 0.1
+    service_name: "cityu-academic-hub"
+    
+  # 告警规则
+  alerts:
+    - name: "high_cpu_usage"
+      condition: "cpu_usage > 80"
+      duration: "5m"
+      severity: "warning"
+      
+    - name: "high_memory_usage"
+      condition: "memory_usage > 85"
+      duration: "5m"
+      severity: "warning"
+      
+    - name: "service_down"
+      condition: "up == 0"
+      duration: "1m"
+      severity: "critical"
+
+# 治理配置
+governance:
+  # 策略配置
+  policies:
+    - name: "resource_limits"
+      type: "resource"
+      rules:
+        - "cpu.limit <= 2000m"
+        - "memory.limit <= 2Gi"
+        - "storage.limit <= 10Gi"
+        
+    - name: "security_policy"
+      type: "security"
+      rules:
+        - "no_root_user"
+        - "no_privileged_containers"
+        - "required_security_context"
+        
+    - name: "network_policy"
+      type: "network"
+      rules:
+        - "deny_all_ingress_by_default"
+        - "allow_specific_egress_only"
+        
+  # 合规检查
+  compliance:
+    - standard: "CIS"
+      version: "1.6"
+      enabled: true
+      
+    - standard: "PCI-DSS"
+      version: "3.2"
+      enabled: false
+      
+    - standard: "SOC2"
+      version: "2017"
+      enabled: true
+
+# 灾难恢复配置
+disaster_recovery:
+  # 备份策略
+  backup:
+    enabled: true
+    frequency: "daily"
+    retention: "30d"
+    storage:
+      type: "s3"
+      bucket: "cityu-hub-dr-backups"
+      encryption: true
+      
+  # 恢复策略
+  recovery:
+    rto: "4h"  # Recovery Time Objective
+    rpo: "1h"  # Recovery Point Objective
+    strategy: "active-passive"
+    
+  # 故障转移
+  failover:
+    enabled: true
+    automatic: false
+    regions:
+      primary: "us-west-2"
+      secondary: "us-east-1"
+
+# 成本优化配置
+cost_optimization:
+  # 资源调度
+  scheduling:
+    node_affinity:
+      preferred:
+        - weight: 100
+          preference:
+            match_expressions:
+              - key: "node-type"
+                operator: "In"
+                values: ["spot"]
+                
+  # 自动关闭
+  auto_shutdown:
+    enabled: true
+    schedule: "0 22 * * 1-5"  # 工作日晚上10点
+    exclude_environments: ["production"]
+    
+  # 资源建议
+  recommendations:
+    enabled: true
+    cpu_threshold: 0.1
+    memory_threshold: 0.1
+    review_period: "7d"
+
+# 元数据
+metadata:
+  # 构建信息
+  build:
+    timestamp: "2024-09-06T08:00:00Z"
+    commit_sha: "abc123def456"
+    branch: "main"
+    build_number: "1"
+  
+  # 部署信息
+  deployment:
+    environment: "production"
+    region: "us-west-2"
+    cluster: "cityu-hub-prod"
+    namespace: "academic-hub"
+  
+  # 联系信息
+  contacts:
+    - name: "Development Team"
+      email: "dev-team@cityuhub.com"
+      role: "developer"
+    - name: "Operations Team"
+      email: "ops-team@cityuhub.com"
+      role: "operator"
+    - name: "Security Team"
+      email: "security@cityuhub.com"
+      role: "security"
+
+# 注解
+annotations:
+  description: "CityU学术信息管理平台前端应用"
+  maintainer: "support@cityuhub.com"
+  documentation: "https://github.com/cityu-academic-hub/frontend"
+  source: "https://github.com/cityu-academic-hub/frontend.git"
+  version: "1.0.0"
+  created: "2024-09-06T08:00:00Z"
+  updated: "2024-09-06T08:00:00Z"
+  category: "web-application"
+  tier: "frontend"
+  component: "static-site"
+  framework: "vanilla-js"
+  language: "javascript"
+  platform: "web"
